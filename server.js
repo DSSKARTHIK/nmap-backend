@@ -10,14 +10,11 @@ app.get('/', (req, res) => res.send('Nmap API is running!'));
 app.post('/scan', (req, res) => {
   const { target } = req.body;
   if (!target) return res.status(400).json({ error: 'No target' });
-
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('Access-Control-Allow-Origin', '*');
-
   const nmap = exec(`nmap -sV -sC --script vuln ${target}`);
-
   nmap.stdout.on('data', (data) => {
     res.write(`data: ${JSON.stringify({ line: data })}\n\n`);
   });
@@ -30,4 +27,4 @@ app.post('/scan', (req, res) => {
   });
 });
 
-app.listen(3000, () => console.log('Nmap API running on port 3000'));
+app.listen(process.env.PORT || 3000, () => console.log('Nmap API running!'));
